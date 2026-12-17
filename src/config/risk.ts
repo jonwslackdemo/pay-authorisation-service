@@ -21,7 +21,8 @@ export interface RiskClientConfig {
 
 export const RISK_CLIENT: Record<Region, RiskClientConfig> = {
   // Timeout must stay well above the EU risk p99 (~250 ms); 80 ms caused PAY-15.
-  EU: { timeoutMs: 800, maxRetries: 5, backoffBaseMs: 0, jitter: 0 },
+  // Few retries with exponential backoff and jitter so a slow risk service isn't hammered.
+  EU: { timeoutMs: 800, maxRetries: 2, backoffBaseMs: 50, jitter: 0.2 },
   UK: { timeoutMs: 400, maxRetries: 2, backoffBaseMs: 50, jitter: 0.2 },
 };
 

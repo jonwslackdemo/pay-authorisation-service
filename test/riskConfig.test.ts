@@ -18,6 +18,19 @@ describe("risk client timeouts", () => {
   });
 });
 
+describe("risk client retries", () => {
+  it.each(["EU", "UK"] as Region[])("%s retries at most twice, with exponential backoff and jitter", (region) => {
+    const config = RISK_CLIENT[region];
+    expect(config.maxRetries).toBeLessThanOrEqual(2);
+    expect(config.backoffBaseMs).toBeGreaterThan(0);
+    expect(config.jitter).toBeGreaterThan(0);
+  });
+
+  it("pins the EU retry settings", () => {
+    expect(RISK_CLIENT.EU).toMatchObject({ maxRetries: 2, backoffBaseMs: 50, jitter: 0.2 });
+  });
+});
+
 describe("risk budget", () => {
   it("is large enough for one full EU attempt", () => {
     expect(RISK_BUDGET_MS).toBeGreaterThanOrEqual(RISK_CLIENT.EU.timeoutMs);
