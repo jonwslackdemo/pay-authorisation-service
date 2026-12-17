@@ -41,6 +41,23 @@ describe("checkRisk", () => {
   });
 });
 
+describe("checkRisk time budget", () => {
+  it("never sleeps past the remaining risk budget", async () => {
+    let clock = 0;
+    const transport = vi.fn().mockImplementation(async () => {
+      clock += 2400; // one slow failed attempt leaves 100 ms of the 2500 ms budget
+      throw new Error("503");
+    });
+    const sleep = vi.fn().mockResolvedValue(undefined);
+    const config = { timeoutMs: 800, maxRetries: 3, backoffBaseMs: 1000, jitter: 0 };
+    await expect(checkRisk(request, { transport, sleep, config, now: () => clock })).rejects.toBeInstanceOf(
+      RiskUnavailableError,
+    );
+    expect(sleep).toHaveBeenCalledTimes(1);
+    expect(sleep.mock.calls[0]?.[0]).toBeLessThanOrEqual(100);
+  });
+});
+
 describe("backoffDelay", () => {
   it("doubles each retry", () => {
     const config = { timeoutMs: 100, maxRetries: 3, backoffBaseMs: 50, jitter: 0 };
