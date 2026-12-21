@@ -22,7 +22,7 @@ export function modelRiskCall(config: RiskClientConfig, sampleLatency: () => num
     if (latency <= config.timeoutMs) return { ok: true, attempts: attempt, elapsedMs: elapsed + latency };
     elapsed += config.timeoutMs;
     if (attempt > config.maxRetries || elapsed >= RISK_BUDGET_MS) return { ok: false, attempts: attempt, elapsedMs: elapsed };
-    elapsed += backoffDelay(attempt, config, random);
+    elapsed += Math.min(backoffDelay(attempt, config, random), RISK_BUDGET_MS - elapsed);
   }
 }
 
