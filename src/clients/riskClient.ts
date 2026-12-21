@@ -73,7 +73,8 @@ export async function checkRisk(request: RiskRequest, deps: RiskClientDeps): Pro
     if (attempt > config.maxRetries || elapsed >= RISK_BUDGET_MS) {
       throw new RiskUnavailableError(attempt, elapsed);
     }
-    await sleep(backoffDelay(attempt, config));
+    // Never sleep past the remaining budget.
+    await sleep(Math.min(backoffDelay(attempt, config), RISK_BUDGET_MS - elapsed));
   }
 }
 

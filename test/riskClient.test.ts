@@ -41,6 +41,18 @@ describe("checkRisk", () => {
   });
 });
 
+describe("checkRisk total budget", () => {
+  it("caps the backoff sleep to the remaining risk budget", async () => {
+    const transport = vi.fn().mockRejectedValue(new Error("503"));
+    const sleep = vi.fn().mockResolvedValue(undefined);
+    const config = { timeoutMs: 800, maxRetries: 2, backoffBaseMs: 500, jitter: 0 };
+    // started at 0; the first failure is seen at 800 ms, leaving 200 ms of the 1000 ms budget.
+    const now = vi.fn().mockReturnValueOnce(0).mockReturnValue(800);
+    await expect(checkRisk(request, { transport, sleep, config, now })).rejects.toBeInstanceOf(RiskUnavailableError);
+    expect(sleep.mock.calls[0]?.[0]).toBeLessThanOrEqual(1000 - 800);
+  });
+});
+
 describe("backoffDelay", () => {
   it("doubles each retry", () => {
     const config = { timeoutMs: 100, maxRetries: 3, backoffBaseMs: 50, jitter: 0 };

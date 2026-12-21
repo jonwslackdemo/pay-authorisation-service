@@ -26,4 +26,4 @@ export const RISK_CLIENT: Record<Region, RiskClientConfig> = {
 };
 
 /** Total time budget for risk checks before falling back to the rules engine. */
-export const RISK_BUDGET_MS = 2500;
+export const RISK_BUDGET_MS = 1000;

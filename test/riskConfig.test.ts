@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { RISK_CLIENT } from "../src/config/risk.js";
+import { RISK_BUDGET_MS, RISK_CLIENT } from "../src/config/risk.js";
 
 // Risk service p99 latency in ms (docs/architecture.md).
 const P99 = { EU: 250, UK: 80 } as const;
@@ -11,6 +11,13 @@ describe("risk client retries and backoff", () => {
     expect(config.backoffBaseMs).toBeGreaterThanOrEqual(50);
     expect(config.jitter).toBeGreaterThan(0);
     expect(config.jitter).toBeLessThanOrEqual(1);
+  });
+});
+
+describe("risk budget", () => {
+  it("fits inside the latency SLO headroom and covers one full EU attempt", () => {
+    expect(RISK_BUDGET_MS).toBeLessThanOrEqual(1000);
+    expect(RISK_BUDGET_MS).toBeGreaterThanOrEqual(RISK_CLIENT.EU.timeoutMs);
   });
 });
 
