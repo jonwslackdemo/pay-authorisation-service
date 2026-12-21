@@ -1,0 +1,15 @@
+import { describe, expect, it } from "vitest";
+import { RISK_CLIENT } from "../src/config/risk.js";
+
+// Risk service p99 latency in ms (docs/architecture.md).
+const P99 = { EU: 250, UK: 80 } as const;
+
+describe("risk client timeouts", () => {
+  it.each(["EU", "UK"] as const)("%s per-attempt timeout is well above the risk service p99", (region) => {
+    expect(RISK_CLIENT[region].timeoutMs).toBeGreaterThanOrEqual(P99[region] * 2);
+  });
+
+  it("EU per-attempt timeout is 800 ms (the pre-0522b03 value)", () => {
+    expect(RISK_CLIENT.EU.timeoutMs).toBe(800);
+  });
+});

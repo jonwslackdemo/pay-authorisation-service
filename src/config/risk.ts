@@ -20,8 +20,8 @@ export interface RiskClientConfig {
 }
 
 export const RISK_CLIENT: Record<Region, RiskClientConfig> = {
-  // Tightened to cut tail latency on EU traffic: fail fast and retry quickly.
-  EU: { timeoutMs: 80, maxRetries: 5, backoffBaseMs: 0, jitter: 0 },
+  // Timeout must sit well above the EU risk service p99 (~250 ms); 80 ms (0522b03) timed out almost every call.
+  EU: { timeoutMs: 800, maxRetries: 5, backoffBaseMs: 0, jitter: 0 },
   UK: { timeoutMs: 400, maxRetries: 2, backoffBaseMs: 50, jitter: 0.2 },
 };
 
